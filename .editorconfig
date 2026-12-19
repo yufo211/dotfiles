@@ -17,6 +17,6 @@ trim_trailing_whitespace = false
 [{*.lua,Makefile}]
 indent_style = tab
 
-# A glob with a slash matches only from this directory, so these files cannot join the braces above
-[{git/config,.githooks/*}]
+# A glob with a slash matches only from this directory, so this file cannot join the braces above
+[git/config]
 indent_style = tab
