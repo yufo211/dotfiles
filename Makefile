@@ -12,9 +12,10 @@ endef
 
 all: $(CONFIG_TOOLS)
 
-# Git never takes hooks from a clone, so point this repository at the tracked .githooks
+# Git never takes hooks from a clone, so install the hooks defined in lefthook.yml
+# Unset core.hooksPath because clones set up before lefthook still point it at the removed .githooks, and lefthook refuses to install while it is set
 init:
-	git -C $(DOTFILES_DIR) config core.hooksPath .githooks
+	cd $(DOTFILES_DIR) && lefthook install --reset-hooks-path
 
 $(CONFIG_TOOLS):
 	mkdir -p $(CONFIG_DIR)

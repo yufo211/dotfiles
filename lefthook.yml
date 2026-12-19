@@ -1,0 +1,21 @@
+pre-commit:
+  commands:
+    gitleaks:
+      # Warn instead of failing so that commits and pushes still work on machines without gitleaks
+      run: |
+        if ! command -v gitleaks >/dev/null 2>&1; then
+          echo "warning: gitleaks is not installed, so the staged changes were not scanned for secrets" >&2
+          exit 0
+        fi
+        gitleaks git --pre-commit --staged --redact --no-banner --verbose
+
+pre-push:
+  commands:
+    gitleaks:
+      # Scan the commits to be pushed again to catch the ones that skipped pre-commit with --no-verify
+      run: |
+        if ! command -v gitleaks >/dev/null 2>&1; then
+          echo "warning: gitleaks is not installed, so the pushed commits were not scanned for secrets" >&2
+          exit 0
+        fi
+        gitleaks git --redact --no-banner --verbose --log-opts="--branches --not --remotes"

@@ -5,14 +5,14 @@ on:
     branches:
       - main
     paths:
-      - ".githooks/**"
       - "git/**"
+      - "lefthook.yml"
       - "Makefile"
       - "tmux/**"
   pull_request:
     paths:
-      - ".githooks/**"
       - "git/**"
+      - "lefthook.yml"
       - "Makefile"
       - "tmux/**"
 
@@ -26,7 +26,7 @@ permissions:
 jobs:
   syntax:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,8 +34,16 @@ jobs:
           persist-credentials: false
       - name: Check git config
         run: git config --file git/config --list > /dev/null
-      - name: Check git hooks
-        run: shellcheck .githooks/pre-commit
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          # The repository has no go.sum to key the cache on
+          cache: false
+      - name: Install lefthook
+        run: go install github.com/evilmartians/lefthook/v2@latest
+      - name: Check lefthook.yml
+        run: lefthook validate
       # make -n only parses the Makefile, so run it against a throwaway HOME to also exercise the recipes
       - name: Check Makefile
         run: make all HOME="$RUNNER_TEMP/home"
